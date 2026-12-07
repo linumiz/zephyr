@@ -11,69 +11,38 @@
  */
 
 #include <zephyr/cache.h>
-#include <zephyr/device.h>
-#include <zephyr/init.h>
-#include <zephyr/kernel.h>
-#include <cy_sysclk.h>
-#include <cy_wdt.h>
+#include <zephyr/irq.h>
+#include <zephyr/sys/barrier.h>
+#include <zephyr/sys/sys_io.h>
+#include <zephyr/sys/util.h>
+#include <cmsis_core.h>
 
-/* Cortex-M7 TCM control registers */
-#define IFX_ITCMCR_ADDR		0xE000EF90U
-#define IFX_DTCMCR_ADDR		0xE000EF94U
-#define IFX_TCMCR_INIT_VAL	0x2FU
+#define IFX_CM7_CORE          (IS_ENABLED(CONFIG_SOC_SERIES_CYT4XX_M7_1) ? 1U : 0U)
+#define IFX_CM7_CTL           (0x4020000CU + (0x400U * IFX_CM7_CORE))
+#define IFX_CM7_CTL_PPB_LOCK  (BIT(3) | BIT(1) | BIT(0))
+#define IFX_CM7_CTL_INIT      (GENMASK(11, 10) | GENMASK(9, 8))
+#define IFX_PERI_GR_SL_CTL(n) (0x40004010U + (0x40U * (n)))
+#define IFX_TCMCR_EN          (SCB_ITCMCR_EN_Msk | SCB_ITCMCR_RMW_Msk | SCB_ITCMCR_RETEN_Msk)
+
+static const uint8_t ifx_peri_groups[] = {3, 4, 5, 6, 8, 9};
 
 void soc_prep_hook(void)
 {
-	/* disable global interrupt */
-	__disable_irq();
+	(void)irq_lock();
 
-	/* Allow write access to Vector Table Offset Register and ITCM/DTCM configuration register
-	 * (CPUSS_CM7_X_CTL.PPB_LOCK[3] and CPUSS_CM7_X_CTL.PPB_LOCK[1:0])
-	 */
-#ifdef CONFIG_SOC_SERIES_CYT4XX_M7_1
-	CPUSS->CM7_1_CTL &= ~(0xB);
-#elif CONFIG_SOC_SERIES_CYT4XX_M7_0
-	CPUSS->CM7_0_CTL &= ~(0xB);
-#else
-#error "Not valid"
-#endif
+	sys_clear_bits(IFX_CM7_CTL, IFX_CM7_CTL_PPB_LOCK);
+	barrier_dsync_fence_full();
+	barrier_isync_fence_full();
 
-	__DSB();
-	__ISB();
+	SCB->ITCMCR |= IFX_TCMCR_EN;
+	SCB->DTCMCR |= IFX_TCMCR_EN;
+	sys_set_bits(IFX_CM7_CTL, IFX_CM7_CTL_INIT);
+	barrier_dsync_fence_full();
+	barrier_isync_fence_full();
 
-	/* Enable ITCM and DTCM */
-	SCB->ITCMCR = SCB->ITCMCR | 0x7; /* Set ITCMCR.EN, .RMW and .RETEN fields */
-	SCB->DTCMCR = SCB->DTCMCR | 0x7; /* Set DTCMCR.EN, .RMW and .RETEN fields */
-
-#ifdef CONFIG_SOC_SERIES_CYT4XX_M7_0
-	CPUSS_CM7_0_CTL |= (0x1 << CPUSS_CM7_0_CTL_INIT_TCM_EN_Pos);
-	CPUSS_CM7_0_CTL |= (0x2 << CPUSS_CM7_0_CTL_INIT_TCM_EN_Pos);
-	CPUSS_CM7_0_CTL |= (0x1 << CPUSS_CM7_0_CTL_INIT_RMW_EN_Pos);
-	CPUSS_CM7_0_CTL |= (0x2 << CPUSS_CM7_0_CTL_INIT_RMW_EN_Pos);
-#elif CONFIG_SOC_SERIES_CYT4XX_M7_1
-	CPUSS_CM7_1_CTL |= (0x1 << CPUSS_CM7_1_CTL_INIT_TCM_EN_Pos);
-	CPUSS_CM7_1_CTL |= (0x2 << CPUSS_CM7_1_CTL_INIT_TCM_EN_Pos);
-	CPUSS_CM7_1_CTL |= (0x1 << CPUSS_CM7_1_CTL_INIT_RMW_EN_Pos);
-	CPUSS_CM7_1_CTL |= (0x2 << CPUSS_CM7_1_CTL_INIT_RMW_EN_Pos);
-#else
-#error "Not valid"
-#endif
-
-	/* ITCMCR EN/RMW/RETEN enabled to access ITCM */
-	__UNALIGNED_UINT32_WRITE((void const *)IFX_ITCMCR_ADDR, IFX_TCMCR_INIT_VAL);
-	/* DTCMCR EN/RMW/RETEN enabled to access DTCM */
-	__UNALIGNED_UINT32_WRITE((void const *)IFX_DTCMCR_ADDR, IFX_TCMCR_INIT_VAL);
-
-	__DSB();
-	__ISB();
-
-	(void)Cy_SysClk_PeriGroupSetSlaveCtl(3, CY_SYSCLK_PERI_GROUP_SL_CTL, 0xFFFFU);
-	(void)Cy_SysClk_PeriGroupSetSlaveCtl(4, CY_SYSCLK_PERI_GROUP_SL_CTL, 0xFFFFU);
-	(void)Cy_SysClk_PeriGroupSetSlaveCtl(5, CY_SYSCLK_PERI_GROUP_SL_CTL, 0xFFFFU);
-	(void)Cy_SysClk_PeriGroupSetSlaveCtl(6, CY_SYSCLK_PERI_GROUP_SL_CTL, 0xFFFFU);
-	(void)Cy_SysClk_PeriGroupSetSlaveCtl(8, CY_SYSCLK_PERI_GROUP_SL_CTL, 0xFFFFU);
-	(void)Cy_SysClk_PeriGroupSetSlaveCtl(9, CY_SYSCLK_PERI_GROUP_SL_CTL, 0xFFFFU);
-
+	ARRAY_FOR_EACH(ifx_peri_groups, i) {
+		sys_write32(0xFFFFU, IFX_PERI_GR_SL_CTL(ifx_peri_groups[i]));
+	}
 }
 
 void soc_early_init_hook(void)
