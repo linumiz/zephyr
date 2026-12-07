@@ -17,7 +17,7 @@
 #include <zephyr/sys/util.h>
 #include <cmsis_core.h>
 
-#define IFX_CM7_CORE          (IS_ENABLED(CONFIG_SOC_SERIES_CYT4XX_M7_1) ? 1U : 0U)
+#define IFX_CM7_CORE          (IS_ENABLED(CONFIG_SOC_SERIES_TVII_M7_1) ? 1U : 0U)
 #define IFX_CM7_CTL           (0x4020000CU + (0x400U * IFX_CM7_CORE))
 #define IFX_CM7_CTL_PPB_LOCK  (BIT(3) | BIT(1) | BIT(0))
 #define IFX_CM7_CTL_INIT      (GENMASK(11, 10) | GENMASK(9, 8))

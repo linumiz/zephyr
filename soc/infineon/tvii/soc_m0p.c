@@ -82,10 +82,10 @@ void soc_prep_hook(void)
 
 void soc_late_init_hook(void)
 {
-#if CONFIG_SOC_SERIES_CYT4XX_START_M7_0
+#if CONFIG_SOC_SERIES_TVII_START_M7_0
 	ifx_cm7_enable(0U, DT_REG_ADDR(DT_NODELABEL(m7_0_partition)));
 #endif
-#if CONFIG_SOC_SERIES_CYT4XX_START_M7_1
+#if CONFIG_SOC_SERIES_TVII_START_M7_1
 	ifx_cm7_enable(1U, DT_REG_ADDR(DT_NODELABEL(m7_1_partition)));
 #endif
 }
