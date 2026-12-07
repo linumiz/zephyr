@@ -17,11 +17,13 @@ config SOC_SERIES_TVII_M0P
 
 config SOC_SERIES_TVII_START_M7_0
 	bool "TVII M7 Core 0 during M0+ startup"
+	depends on $(dt_nodelabel_exists,m7_0_partition)
 	help
 	  Enable starting M7 core 0 from M0+ core.
 
 config SOC_SERIES_TVII_START_M7_1
 	bool "TVII M7 Core 1 during M0+ startup"
+	depends on $(dt_nodelabel_exists,m7_1_partition)
 	help
 	  Enable starting M7 core 1 from M0+ core.
 
@@ -43,5 +45,8 @@ config SOC_SERIES_TVII_M7_0
 
 config SOC_SERIES_TVII_M7_1
 	select SOC_SERIES_TVII_M7
+
+config SOC_DIE_XMC7200
+	select USE_INFINEON_LEGACY_HAL
 
 endif

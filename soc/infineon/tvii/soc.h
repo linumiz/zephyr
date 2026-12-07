@@ -15,6 +15,13 @@
 
 #ifndef _ASMLANGUAGE
 #include <cy_device_headers.h>
+
+#define SYS_INT_NUM 0
+#define SYS_INT_PRI 1
+
+void enable_sys_int(uint32_t int_num, uint32_t priority, void (*isr)(const void *param),
+		    const void *arg);
+void ifx_sys_int_init(void);
 #endif /* !_ASMLANGUAGE */
 
 #endif /* _SOC__H_ */

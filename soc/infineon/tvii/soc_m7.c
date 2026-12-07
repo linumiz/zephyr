@@ -16,6 +16,7 @@
 #include <zephyr/sys/sys_io.h>
 #include <zephyr/sys/util.h>
 #include <cmsis_core.h>
+#include <soc.h>
 
 #define IFX_CM7_CORE          (IS_ENABLED(CONFIG_SOC_SERIES_TVII_M7_1) ? 1U : 0U)
 #define IFX_CM7_CTL           (0x4020000CU + (0x400U * IFX_CM7_CORE))
@@ -49,4 +50,8 @@ void soc_early_init_hook(void)
 {
 	sys_cache_instr_enable();
 	sys_cache_data_enable();
+
+	if (IS_ENABLED(CONFIG_USE_INFINEON_LEGACY_HAL)) {
+		ifx_sys_int_init();
+	}
 }

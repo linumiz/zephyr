@@ -6,7 +6,7 @@
 
 # Infineon CAT1C CYTXXX based MCU default configuration
 
-if SOC_SERIES_TVII
+if SOC_DIE_CYT4DN
 
 # Multi-level interrupt bit allocation:
 # L1: 5 bits (covers 16 L1 lines on M7 and M0+)
@@ -80,4 +80,19 @@ config CLOCK_CONTROL
 config ARM_MPU
 	default y
 
-endif # SOC_SERIES_TVII
+endif # SOC_DIE_CYT4DN
+
+if SOC_DIE_XMC7200
+
+config NUM_IRQS
+	default 16
+
+config SYS_CLOCK_HW_CYCLES_PER_SEC
+	default $(dt_node_int_prop_int,/cpus/cpu@0,clock-frequency)
+
+config BUILD_OUTPUT_HEX
+	default y
+
+# add additional die specific params
+
+endif # SOC_DIE_XMC7200

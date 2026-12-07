@@ -15,8 +15,8 @@
 #include <zephyr/sys/sys_io.h>
 #include <zephyr/sys/util.h>
 
-#define M7_0_FREQ DT_PROP(DT_NODELABEL(m7_0), clock_frequency)
-#define M7_1_FREQ DT_PROP(DT_NODELABEL(m7_1), clock_frequency)
+#define M7_0_FREQ DT_PROP_OR(DT_NODELABEL(m7_0), clock_frequency, 0)
+#define M7_1_FREQ DT_PROP_OR(DT_NODELABEL(m7_1), clock_frequency, 0)
 
 #define IFX_FAST_CLOCK_DOMAIN_FREQ_MHZ (MAX(M7_0_FREQ, M7_1_FREQ) / 1000000)
 #define IFX_WAIT_STATES                ((IFX_FAST_CLOCK_DOMAIN_FREQ_MHZ > 100) ? 1U : 0U)
@@ -75,9 +75,11 @@ void soc_prep_hook(void)
 	sys_set_bits(IFX_WDT_LOCK, 2U);
 	sys_clear_bits(IFX_WDT_CTL, BIT(0));
 
-	ifx_set_field(IFX_ROM_CTL, IFX_MEM_CTL_WS, IFX_WAIT_STATES);
-	ifx_set_field(IFX_RAM0_CTL0, IFX_MEM_CTL_WS, IFX_WAIT_STATES);
-	ifx_set_field(IFX_FLASH_CTL, IFX_FLASH_CTL_WS, IFX_WAIT_STATES);
+	if (IFX_FAST_CLOCK_DOMAIN_FREQ_MHZ != 0) {
+		ifx_set_field(IFX_ROM_CTL, IFX_MEM_CTL_WS, IFX_WAIT_STATES);
+		ifx_set_field(IFX_RAM0_CTL0, IFX_MEM_CTL_WS, IFX_WAIT_STATES);
+		ifx_set_field(IFX_FLASH_CTL, IFX_FLASH_CTL_WS, IFX_WAIT_STATES);
+	}
 }
 
 void soc_late_init_hook(void)
