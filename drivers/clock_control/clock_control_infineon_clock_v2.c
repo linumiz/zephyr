@@ -181,6 +181,8 @@ static int ifx_clk_init(const struct device *dev)
 {
 	int ret;
 
+	SystemCoreClockUpdate();
+
 	ret = DT_FOREACH_CHILD_STATUS_OKAY_SEP(DT_PATH(clocks, oscillators), IFX_OSC_CALL, (?:));
 	if (ret != 0) {
 		return ret;

@@ -588,6 +588,8 @@ static int clock_control_infineon_cat1_init(const struct device *dev)
 	__attribute__((unused)) uint32 frequency;
 	uint32 clock_div;
 
+	SystemCoreClockUpdate();
+
 #if (CONFIG_SOC_FAMILY_INFINEON_CAT1C && CONFIG_CPU_CORTEX_M7)
 	/* The ECO was configured by the CORTEX_M0P, and the frequency is stored in a variable.
 	 * For the M7, we need to update that variable with this function.  The frequency
