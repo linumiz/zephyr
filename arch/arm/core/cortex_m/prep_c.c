@@ -211,7 +211,7 @@ FUNC_NORETURN void z_prep_c(void)
 #else
 	z_arm_interrupt_init();
 #endif /* CONFIG_ARM_CUSTOM_INTERRUPT_CONTROLLER */
-#if CONFIG_ARCH_CACHE
+#if defined(CONFIG_ARCH_CACHE) && (CONFIG_ARCH_CACHE != 0)
 	arch_cache_init();
 #endif
 
