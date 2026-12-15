@@ -357,7 +357,8 @@ void configure_builtin_stack_guard(struct k_thread *thread)
 	 * than the default thread stack (ensured by design).
 	 */
 	uint32_t guard_start =
-		((thread->arch.priv_stack_start) && (__get_PSP() >= thread->arch.priv_stack_start))
+		((thread->arch.priv_stack_start != 0U) &&
+		 (__get_PSP() >= thread->arch.priv_stack_start))
 			? (uint32_t)thread->arch.priv_stack_start
 			: (uint32_t)thread->stack_obj;
 
@@ -563,7 +564,7 @@ static void z_arm_prepare_switch_to_main(void)
 	 * For ARMv8.1-M with FPU, the FPSCR[18:16] LTPSIZE field must be set
 	 * to 0b100 for "Tail predication not applied" as it's reset value
 	 */
-	__set_FPSCR(4 << FPU_FPDSCR_LTPSIZE_Pos);
+	__set_FPSCR(4U << FPU_FPDSCR_LTPSIZE_Pos);
 #else
 	__set_FPSCR(0);
 #endif

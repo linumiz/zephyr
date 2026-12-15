@@ -34,7 +34,7 @@ static inline uint32_t mpu_region_get_base(uint32_t index)
  */
 static inline uint32_t mpu_rasr_size_to_size(uint32_t rasr_size)
 {
-	return 1 << (rasr_size + 1U);
+	return 1UL << (rasr_size + 1U);
 }
 
 /**
@@ -54,7 +54,7 @@ static inline int is_enabled_region(uint32_t index)
 	rasr = MPU->RASR;
 	irq_unlock(key);
 
-	return (rasr & MPU_RASR_ENABLE_Msk) ? 1 : 0;
+	return ((rasr & MPU_RASR_ENABLE_Msk) != 0U) ? 1 : 0;
 }
 
 /**

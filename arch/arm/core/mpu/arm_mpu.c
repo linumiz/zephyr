@@ -367,7 +367,7 @@ static int mpu_configure_regions(const struct z_arm_mpu_partition
 		/* Non-empty region. */
 
 		if (do_coherence_check &&
-				(!mpu_partition_is_valid(&regions[i]))) {
+				(mpu_partition_is_valid(&regions[i]) == 0)) {
 			LOG_ERR("Partition %u: coherence check failed.", i);
 			return -EINVAL;
 		}
