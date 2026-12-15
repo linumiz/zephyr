@@ -64,7 +64,8 @@ void arch_cpu_idle(void)
 	sys_trace_idle();
 #endif
 
-#if CONFIG_ARM_ON_ENTER_CPU_IDLE_PREPARE_HOOK
+#if defined(CONFIG_ARM_ON_ENTER_CPU_IDLE_PREPARE_HOOK) &&                                          \
+	(CONFIG_ARM_ON_ENTER_CPU_IDLE_PREPARE_HOOK != 0)
 	z_arm_on_enter_cpu_idle_prepare();
 #endif
 
@@ -113,7 +114,8 @@ void arch_cpu_atomic_idle(unsigned int key)
 	sys_trace_idle();
 #endif
 
-#if CONFIG_ARM_ON_ENTER_CPU_IDLE_PREPARE_HOOK
+#if defined(CONFIG_ARM_ON_ENTER_CPU_IDLE_PREPARE_HOOK) &&                                          \
+	(CONFIG_ARM_ON_ENTER_CPU_IDLE_PREPARE_HOOK != 0)
 	z_arm_on_enter_cpu_idle_prepare();
 #endif
 
