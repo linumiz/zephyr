@@ -167,7 +167,7 @@ struct _thread_arch {
 };
 
 #if defined(CONFIG_FPU_SHARING) && defined(CONFIG_MPU_STACK_GUARD)
-#define Z_ARM_MODE_MPU_GUARD_FLOAT_Msk (1 << 3)
+#define Z_ARM_MODE_MPU_GUARD_FLOAT_Msk (1U << 3)
 #endif
 typedef struct _thread_arch _thread_arch_t;
 

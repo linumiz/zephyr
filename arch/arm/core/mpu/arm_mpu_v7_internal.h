@@ -105,7 +105,7 @@ static inline uint32_t size_to_mpu_rasr_size(uint32_t size)
 		return REGION_4G;
 	}
 
-	return ((32 - __builtin_clz(size - 1U) - 2 + 1) << MPU_RASR_SIZE_Pos) &
+	return ((32U - (uint32_t)__builtin_clz(size - 1U) - 2U + 1U) << MPU_RASR_SIZE_Pos) &
 		MPU_RASR_SIZE_Msk;
 }
 
@@ -182,8 +182,8 @@ static inline int mpu_buffer_validate(const void *addr, size_t size, int write)
 
 	/* Iterate all mpu regions in reversed order */
 	for (r_index = get_num_regions() - 1U; r_index >= 0;  r_index--) {
-		if (!is_enabled_region(r_index) ||
-		    !is_in_region(r_index, (uint32_t)addr, size)) {
+		if ((is_enabled_region(r_index) == 0) ||
+		    (is_in_region(r_index, (uint32_t)addr, size) == 0)) {
 			continue;
 		}
 

@@ -112,7 +112,7 @@ void arm_irq_priority_set(unsigned int irq, unsigned int prio, uint32_t flags)
 	 * Our policy is to express priority levels with special properties
 	 * via flags
 	 */
-	if (IS_ENABLED(CONFIG_ZERO_LATENCY_IRQS) && (flags & IRQ_ZERO_LATENCY)) {
+	if (IS_ENABLED(CONFIG_ZERO_LATENCY_IRQS) && ((flags & IRQ_ZERO_LATENCY) != 0U)) {
 		if (ZERO_LATENCY_LEVELS == 1) {
 			prio = _EXC_ZERO_LATENCY_IRQS_PRIO;
 		} else {

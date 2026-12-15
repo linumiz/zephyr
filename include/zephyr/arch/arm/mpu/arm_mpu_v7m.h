@@ -18,28 +18,28 @@
  */
 
 /* Privileged No Access, Unprivileged No Access */
-#define NO_ACCESS       0x0
+#define NO_ACCESS       0x0U
 #define NO_ACCESS_Msk   ((NO_ACCESS << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged No Access, Unprivileged No Access */
-#define P_NA_U_NA       0x0
+#define P_NA_U_NA       0x0U
 #define P_NA_U_NA_Msk   ((P_NA_U_NA << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged Read Write, Unprivileged No Access */
-#define P_RW_U_NA       0x1
+#define P_RW_U_NA       0x1U
 #define P_RW_U_NA_Msk   ((P_RW_U_NA << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged Read Write, Unprivileged Read Only */
-#define P_RW_U_RO       0x2
+#define P_RW_U_RO       0x2U
 #define P_RW_U_RO_Msk   ((P_RW_U_RO << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged Read Write, Unprivileged Read Write */
 #define P_RW_U_RW       0x3U
 #define P_RW_U_RW_Msk   ((P_RW_U_RW << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged Read Write, Unprivileged Read Write */
-#define FULL_ACCESS     0x3
+#define FULL_ACCESS     0x3U
 #define FULL_ACCESS_Msk ((FULL_ACCESS << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged Read Only, Unprivileged No Access */
-#define P_RO_U_NA       0x5
+#define P_RO_U_NA       0x5U
 #define P_RO_U_NA_Msk   ((P_RO_U_NA << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Privileged Read Only, Unprivileged Read Only */
-#define P_RO_U_RO       0x6
+#define P_RO_U_RO       0x6U
 #define P_RO_U_RO_Msk   ((P_RO_U_RO << MPU_RASR_AP_Pos) & MPU_RASR_AP_Msk)
 /* Note: mode 0x7 is the same as 0x6 but supported only by Cortex-M, not Cortex-R */
 

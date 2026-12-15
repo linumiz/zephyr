@@ -248,7 +248,8 @@ static uint32_t mem_manage_fault(struct arch_esf *esf, int from_hard_fault, bool
 	 * Data Access Violation errors may or may not be caused by
 	 * thread stack overflows.
 	 */
-	if ((SCB->CFSR & SCB_CFSR_MSTKERR_Msk) || (SCB->CFSR & SCB_CFSR_DACCVIOL_Msk)) {
+	if (((SCB->CFSR & SCB_CFSR_MSTKERR_Msk) != 0U) ||
+	    ((SCB->CFSR & SCB_CFSR_DACCVIOL_Msk) != 0U)) {
 #if defined(CONFIG_MPU_STACK_GUARD) || defined(CONFIG_USERSPACE)
 		/* MemManage Faults are always banked between security
 		 * states. Therefore, we can safely assume the fault
@@ -301,13 +302,13 @@ static uint32_t mem_manage_fault(struct arch_esf *esf, int from_hard_fault, bool
 
 				reason = K_ERR_STACK_CHK_FAIL;
 			} else {
-				__ASSERT(!(SCB->CFSR & SCB_CFSR_MSTKERR_Msk),
+				__ASSERT((SCB->CFSR & SCB_CFSR_MSTKERR_Msk) == 0U,
 					 "Stacking error not a stack fail\n");
 			}
 		}
 #else
 		(void)mmfar;
-		__ASSERT(!(SCB->CFSR & SCB_CFSR_MSTKERR_Msk),
+		__ASSERT((SCB->CFSR & SCB_CFSR_MSTKERR_Msk) == 0U,
 			 "Stacking or Data Access Violation error "
 			 "without stack guard, user-mode or null-pointer detection\n");
 #endif /* CONFIG_MPU_STACK_GUARD || CONFIG_USERSPACE */
@@ -411,10 +412,11 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 
 			PR_FAULT_INFO("  NXP MPU error, port %d", i);
 			PR_FAULT_INFO("    Mode: %s, %s Address: 0x%x",
-				      edr & BIT(2) ? "Supervisor" : "User",
-				      edr & BIT(1) ? "Data" : "Instruction", ear);
+				      ((edr & BIT(2)) != 0U) ? "Supervisor" : "User",
+				      ((edr & BIT(1)) != 0U) ? "Data" : "Instruction", ear);
 			PR_FAULT_INFO("    Type: %s, Master: %d, Regions: 0x%x",
-				      edr & BIT(0) ? "Write" : "Read", EMN(edr), EACD(edr));
+				      ((edr & BIT(0)) != 0U) ? "Write" : "Read",
+				      EMN(edr), EACD(edr));
 
 			/* When stack protection is enabled, we need to assess
 			 * if the memory violation error is a stack corruption.
@@ -606,7 +608,7 @@ static uint32_t secure_fault(const struct arch_esf *esf, bool non_secure_esf)
 	}
 
 	/* clear SFSR sticky bits */
-	SAU->SFSR |= 0xFF;
+	SAU->SFSR |= 0xFFU;
 
 	return reason;
 }
@@ -679,8 +681,8 @@ static inline bool z_arm_is_synchronous_svc(struct arch_esf *esf)
 	barrier_isync_fence_full();
 #endif /* ARMV6_M_ARMV8_M_BASELINE && !ARMV8_M_BASELINE */
 
-	if (((fault_insn & 0xff00) == _SVC_OPCODE) &&
-	    ((fault_insn & 0x00ff) == _SVC_CALL_RUNTIME_EXCEPT)) {
+	if (((fault_insn & 0xff00U) == _SVC_OPCODE) &&
+	    ((fault_insn & 0x00ffU) == _SVC_CALL_RUNTIME_EXCEPT)) {
 		return true;
 	}
 #undef _SVC_OPCODE
@@ -1038,7 +1040,8 @@ static inline struct arch_esf *get_esf(uint32_t msp, uint32_t psp, uint32_t exc_
 	/* The processor has a single execution state.
 	 * We verify that the Thread mode is using PSP.
 	 */
-	if ((exc_return & EXC_RETURN_MODE_THREAD) && (!(exc_return & EXC_RETURN_SPSEL_PROCESS))) {
+	if (((exc_return & EXC_RETURN_MODE_THREAD) != 0U) &&
+	    ((exc_return & EXC_RETURN_SPSEL_PROCESS) == 0U)) {
 		PR_EXC("SPSEL in thread mode does not indicate PSP");
 		return NULL;
 	}
