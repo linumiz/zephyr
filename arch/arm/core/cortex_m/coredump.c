@@ -81,7 +81,7 @@ void arch_coredump_info_dump(const struct arch_esf *esf)
 	arch_blk.callee.callee_saved_valid = 0;
 
 #if defined(CONFIG_EXTRA_EXCEPTION_INFO)
-	if (esf->extra_info.callee) {
+	if (esf->extra_info.callee != NULL) {
 		arch_blk.r.r4 = esf->extra_info.callee->v1;
 		arch_blk.r.r5 = esf->extra_info.callee->v2;
 		arch_blk.r.r6 = esf->extra_info.callee->v3;

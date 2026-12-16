@@ -268,11 +268,11 @@ static uint32_t mem_manage_fault(struct arch_esf *esf, int from_hard_fault, bool
 		 * stacking): z_check_thread_stack_fail() shall be able to
 		 * handle the case of 'mmfar' holding the -EINVAL value.
 		 */
-		if (SCB->ICSR & SCB_ICSR_RETTOBASE_Msk) {
+		if ((SCB->ICSR & SCB_ICSR_RETTOBASE_Msk) != 0U) {
 			uint32_t min_stack_ptr =
 				z_check_thread_stack_fail(mmfar, ((uint32_t)&esf[0]));
 
-			if (min_stack_ptr) {
+			if (min_stack_ptr != 0U) {
 				/* When MemManage Stacking Error has occurred,
 				 * the stack context frame might be corrupted
 				 * but the stack pointer may have actually
@@ -349,15 +349,15 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 
 	PR_FAULT_INFO("***** BUS FAULT *****");
 
-	if (SCB->CFSR & SCB_CFSR_STKERR_Msk) {
+	if ((SCB->CFSR & SCB_CFSR_STKERR_Msk) != 0U) {
 		reason = K_ERR_ARM_BUS_STACKING;
 		PR_FAULT_INFO("  Stacking error");
 	}
-	if (SCB->CFSR & SCB_CFSR_UNSTKERR_Msk) {
+	if ((SCB->CFSR & SCB_CFSR_UNSTKERR_Msk) != 0U) {
 		reason = K_ERR_ARM_BUS_UNSTACKING;
 		PR_FAULT_INFO("  Unstacking error");
 	}
-	if (SCB->CFSR & SCB_CFSR_PRECISERR_Msk) {
+	if ((SCB->CFSR & SCB_CFSR_PRECISERR_Msk) != 0U) {
 		reason = K_ERR_ARM_BUS_PRECISE_DATA_BUS;
 		PR_FAULT_INFO("  Precise data bus error");
 		/* In a fault handler, to determine the true faulting address:
@@ -378,7 +378,7 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 			}
 		}
 	}
-	if (SCB->CFSR & SCB_CFSR_IMPRECISERR_Msk) {
+	if ((SCB->CFSR & SCB_CFSR_IMPRECISERR_Msk) != 0U) {
 		reason = K_ERR_ARM_BUS_IMPRECISE_DATA_BUS;
 		PR_FAULT_INFO("  Imprecise data bus error");
 	}
@@ -388,7 +388,7 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 #if !defined(CONFIG_ARMV7_M_ARMV8_M_FP)
 	}
 #else
-	} else if (SCB->CFSR & SCB_CFSR_LSPERR_Msk) {
+	} else if ((SCB->CFSR & SCB_CFSR_LSPERR_Msk) != 0U) {
 		reason = K_ERR_ARM_BUS_FP_LAZY_STATE_PRESERVATION;
 		PR_FAULT_INFO("  Floating-point lazy state preservation error");
 	} else {
@@ -402,7 +402,7 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 	int i;
 	uint32_t ear = -EINVAL;
 
-	if (sperr) {
+	if (sperr != 0U) {
 		for (i = 0; i < SYSMPU_EAR_COUNT; i++, mask >>= 1) {
 			if ((sperr & mask) == 0U) {
 				continue;
@@ -424,7 +424,7 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 			 * By design, being a Stacking Bus fault is a necessary
 			 * and sufficient condition for a stack corruption.
 			 */
-			if (SCB->CFSR & SCB_CFSR_STKERR_Msk) {
+			if ((SCB->CFSR & SCB_CFSR_STKERR_Msk) != 0U) {
 #if defined(CONFIG_MPU_STACK_GUARD) || defined(CONFIG_USERSPACE)
 				/* Note: we can assume the fault originated
 				 * from the same security state for ARM
@@ -437,11 +437,11 @@ static int bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recoverabl
 				 * Bus Faults (banked), this is equivalent to
 				 * inspecting the RETTOBASE flag.
 				 */
-				if (SCB->ICSR & SCB_ICSR_RETTOBASE_Msk) {
+				if ((SCB->ICSR & SCB_ICSR_RETTOBASE_Msk) != 0U) {
 					uint32_t min_stack_ptr =
 						z_check_thread_stack_fail(ear, ((uint32_t)&esf[0]));
 
-					if (min_stack_ptr) {
+					if (min_stack_ptr != 0U) {
 						/* When BusFault Stacking Error
 						 * has occurred, the stack
 						 * context frame might be
@@ -972,7 +972,7 @@ static inline struct arch_esf *get_esf(uint32_t msp, uint32_t psp, uint32_t exc_
 		return NULL;
 	}
 
-	if (exc_return & EXC_RETURN_RETURN_STACK_Secure) {
+	if ((exc_return & EXC_RETURN_RETURN_STACK_Secure) != 0U) {
 		/* Exception entry occurred in Secure stack. */
 	} else {
 		/* Exception entry occurred in Non-Secure stack. Therefore,
@@ -985,7 +985,7 @@ static inline struct arch_esf *get_esf(uint32_t msp, uint32_t psp, uint32_t exc_
 		/* Dump the Secure stack before handling the actual fault. */
 		struct arch_esf *secure_esf;
 
-		if (exc_return & EXC_RETURN_SPSEL_PROCESS) {
+		if ((exc_return & EXC_RETURN_SPSEL_PROCESS) != 0U) {
 			/* Secure stack pointed by PSP */
 			secure_esf = (struct arch_esf *)psp;
 		} else {
@@ -1000,21 +1000,21 @@ static inline struct arch_esf *get_esf(uint32_t msp, uint32_t psp, uint32_t exc_
 		 * Extract the correct stack frame from the Non-Secure state
 		 * and supply it to the fault handling function.
 		 */
-		if (exc_return & EXC_RETURN_MODE_THREAD) {
+		if ((exc_return & EXC_RETURN_MODE_THREAD) != 0U) {
 			ptr_esf = (struct arch_esf *)__TZ_get_PSP_NS();
 		} else {
 			ptr_esf = (struct arch_esf *)__TZ_get_MSP_NS();
 		}
 	}
 #elif defined(CONFIG_ARM_NONSECURE_FIRMWARE)
-	if (exc_return & EXC_RETURN_EXCEPTION_SECURE_Secure) {
+	if ((exc_return & EXC_RETURN_EXCEPTION_SECURE_Secure) != 0U) {
 		/* Non-Secure Firmware shall only handle Non-Secure Exceptions.
 		 * This is a fatal error.
 		 */
 		return NULL;
 	}
 
-	if (exc_return & EXC_RETURN_RETURN_STACK_Secure) {
+	if ((exc_return & EXC_RETURN_RETURN_STACK_Secure) != 0U) {
 		/* Exception entry occurred in Secure stack.
 		 *
 		 * Note that Non-Secure firmware cannot inspect the Secure
@@ -1026,7 +1026,7 @@ static inline struct arch_esf *get_esf(uint32_t msp, uint32_t psp, uint32_t exc_
 
 		PR_FAULT_INFO("Exception occurred in Secure State");
 
-		if (exc_return & EXC_RETURN_SPSEL_PROCESS) {
+		if ((exc_return & EXC_RETURN_SPSEL_PROCESS) != 0U) {
 			/* Non-Secure stack frame on PSP */
 			ptr_esf = (struct arch_esf *)psp;
 		} else {
@@ -1048,7 +1048,7 @@ static inline struct arch_esf *get_esf(uint32_t msp, uint32_t psp, uint32_t exc_
 #endif /* CONFIG_ARM_SECURE_FIRMWARE */
 
 	if (!alternative_state_exc) {
-		if (exc_return & EXC_RETURN_MODE_THREAD) {
+		if ((exc_return & EXC_RETURN_MODE_THREAD) != 0U) {
 			/* Returning to thread mode */
 			ptr_esf = (struct arch_esf *)psp;
 

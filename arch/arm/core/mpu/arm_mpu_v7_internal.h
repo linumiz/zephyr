@@ -192,7 +192,7 @@ static inline int mpu_buffer_validate(const void *addr, size_t size, int write)
 		 * we can stop the iteration immediately once we find the
 		 * matched region that grants permission or denies access.
 		 */
-		if (is_user_accessible_region(r_index, write)) {
+		if (is_user_accessible_region(r_index, write) != 0) {
 			rc = 0;
 		} else {
 			rc = -EPERM;

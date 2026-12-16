@@ -124,7 +124,7 @@ void z_arm_init_arch_hw_at_boot(void)
 	 * If it was already disabled, just call SCB_InvalidateDCache() to
 	 * reset it to a known clean state.
 	 */
-	if (SCB->CCR & SCB_CCR_DC_Msk) {
+	if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U) {
 		/*
 		 * Do not use sys_cache_data_disable at this point, but instead
 		 * the architecture specific function. This ensures that the
