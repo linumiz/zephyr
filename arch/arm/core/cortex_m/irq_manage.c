@@ -160,7 +160,7 @@ void _arch_isr_direct_pm(void)
 	/* Disable all interrupts except ZLIs. */
 	key = arch_irq_lock();
 
-	if (_kernel.idle) {
+	if (_kernel.idle != 0) {
 		_kernel.idle = 0;
 		pm_system_resume();
 	}
@@ -201,7 +201,7 @@ irq_target_state_t irq_target_state_set(unsigned int irq, irq_target_state_t irq
 		result = NVIC_SetTargetState(irq);
 	}
 
-	if (result) {
+	if (result != 0U) {
 		return IRQ_TARGET_STATE_NON_SECURE;
 	} else {
 		return IRQ_TARGET_STATE_SECURE;

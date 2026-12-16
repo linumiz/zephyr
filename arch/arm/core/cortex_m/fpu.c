@@ -23,7 +23,7 @@ void z_arm_save_fp_context(struct fpu_ctx_full *buffer)
 
 	buffer->ctx_saved = false;
 
-	if (CONTROL & CONTROL_FPCA_Msk) {
+	if ((CONTROL & CONTROL_FPCA_Msk) != 0U) {
 		/* Store caller-saved and callee-saved FP registers. */
 		__asm__ volatile("vstmia %0, {s0-s15}\n"
 				 "vstmia %1, {s16-s31}\n" ::"r"(buffer->caller_saved),

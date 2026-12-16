@@ -199,7 +199,7 @@ static inline void z_arm_thread_stack_info_adjust(struct k_thread *thread, bool 
 			/* Default guard size is used. Update required. */
 			thread->arch.mode |= Z_ARM_MODE_MPU_GUARD_FLOAT_Msk;
 #if defined(CONFIG_USERSPACE)
-			if (thread->arch.priv_stack_start) {
+			if (thread->arch.priv_stack_start != 0U) {
 				/* User thread */
 				thread->arch.priv_stack_start += FP_GUARD_EXTRA_SIZE;
 			} else
@@ -216,7 +216,7 @@ static inline void z_arm_thread_stack_info_adjust(struct k_thread *thread, bool 
 			/* Large guard size is used. Update required. */
 			thread->arch.mode &= ~Z_ARM_MODE_MPU_GUARD_FLOAT_Msk;
 #if defined(CONFIG_USERSPACE)
-			if (thread->arch.priv_stack_start) {
+			if (thread->arch.priv_stack_start != 0U) {
 				/* User thread */
 				thread->arch.priv_stack_start -= FP_GUARD_EXTRA_SIZE;
 			} else
@@ -442,7 +442,7 @@ static uint32_t min_stack(const uint32_t fault_addr, const uint32_t psp)
 #endif /* CONFIG_FPU && CONFIG_FPU_SHARING */
 
 #if defined(CONFIG_USERSPACE)
-	if (thread->arch.priv_stack_start) {
+	if (thread->arch.priv_stack_start != 0U) {
 		/* User thread */
 		if (z_arm_thread_is_in_user_mode() == false) {
 			/* User thread in privilege mode */

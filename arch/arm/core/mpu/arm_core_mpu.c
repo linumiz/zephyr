@@ -245,7 +245,7 @@ void z_arm_configure_dynamic_mpu_regions(struct k_thread *thread)
 	LOG_DBG("configure thread %p's domain", thread);
 	struct k_mem_domain *mem_domain = thread->mem_domain_info.mem_domain;
 
-	if (mem_domain) {
+	if (mem_domain != NULL) {
 		LOG_DBG("configure domain: %p", mem_domain);
 		uint32_t num_partitions = mem_domain->num_partitions;
 		struct k_mem_partition *partition;
@@ -279,7 +279,7 @@ void z_arm_configure_dynamic_mpu_regions(struct k_thread *thread)
 	}
 	/* Thread user stack */
 	LOG_DBG("configure user thread %p's context", thread);
-	if (thread->arch.priv_stack_start) {
+	if (thread->arch.priv_stack_start != 0U) {
 		/* K_USER thread stack needs a region */
 		uintptr_t base = (uintptr_t)thread->stack_obj;
 		size_t size = thread->stack_info.size +
@@ -311,7 +311,7 @@ void z_arm_configure_dynamic_mpu_regions(struct k_thread *thread)
 #endif
 
 #if defined(CONFIG_USERSPACE)
-	if (thread->arch.priv_stack_start) {
+	if (thread->arch.priv_stack_start != 0U) {
 		/* A K_USER thread has the stack guard protecting the privilege
 		 * stack and not on the usermode stack because the user mode
 		 * stack already has its own defined memory region.
