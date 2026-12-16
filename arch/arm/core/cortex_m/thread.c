@@ -162,7 +162,7 @@ void arch_new_thread(struct k_thread *thread, k_thread_stack_t *stack, char *sta
 	iframe->pc = (uint32_t)entry_wrapper;
 
 	/* force ARM mode by clearing LSB of address */
-	iframe->pc &= 0xfffffffe;
+	iframe->pc &= 0xfffffffeU;
 	iframe->a1 = (uint32_t)entry;
 	iframe->a2 = (uint32_t)p1;
 	iframe->a3 = (uint32_t)p2;

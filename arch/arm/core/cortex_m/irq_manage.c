@@ -247,7 +247,7 @@ void irq_target_state_set_all_non_secure(void)
 
 	/* Disable (Clear) all NVIC interrupt lines. */
 	for (i = 0; i < sizeof(NVIC->ICER) / sizeof(NVIC->ICER[0]); i++) {
-		NVIC->ICER[i] = 0xFFFFFFFF;
+		NVIC->ICER[i] = 0xFFFFFFFFU;
 	}
 
 	barrier_dsync_fence_full();
@@ -255,7 +255,7 @@ void irq_target_state_set_all_non_secure(void)
 
 	/* Set all NVIC interrupt lines to target Non-Secure */
 	for (i = 0; i < sizeof(NVIC->ITNS) / sizeof(NVIC->ITNS[0]); i++) {
-		NVIC->ITNS[i] = 0xFFFFFFFF;
+		NVIC->ITNS[i] = 0xFFFFFFFFU;
 	}
 }
 

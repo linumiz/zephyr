@@ -10,7 +10,7 @@
 
 #include <zephyr/arch/common/pm_s2ram.h>
 
-#define MAGIC (0xDABBAD00)
+#define MAGIC (0xDABBAD00U)
 
 /**
  * CPU context for S2RAM
