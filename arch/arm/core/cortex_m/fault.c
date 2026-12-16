@@ -1249,7 +1249,7 @@ void z_arm_fault(uint32_t msp, uint32_t psp, uint32_t exc_return, _callee_saved_
 	 * fault that happened in the ISR and shouldn't affect thread
 	 * state).
 	 */
-	if ((exc_return & 0xf000000f) == 0xf000000d) {
+	if ((exc_return & 0xf000000fU) == 0xf000000dU) {
 		arm_m_exc_tail();
 	}
 #endif

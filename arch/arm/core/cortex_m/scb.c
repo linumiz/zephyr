@@ -110,11 +110,11 @@ void z_arm_init_arch_hw_at_boot(void)
 
 	/* Disable NVIC interrupts */
 	for (uint8_t i = 0; i < ARRAY_SIZE(NVIC->ICER); i++) {
-		NVIC->ICER[i] = 0xFFFFFFFF;
+		NVIC->ICER[i] = 0xFFFFFFFFU;
 	}
 	/* Clear pending NVIC interrupts */
 	for (uint8_t i = 0; i < ARRAY_SIZE(NVIC->ICPR); i++) {
-		NVIC->ICPR[i] = 0xFFFFFFFF;
+		NVIC->ICPR[i] = 0xFFFFFFFFU;
 	}
 
 #if defined(CONFIG_ARCH_CACHE)

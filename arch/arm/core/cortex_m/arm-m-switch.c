@@ -297,7 +297,7 @@ static bool pc_match(uint32_t pc, void *addr)
  */
 static bool is_thread_return(uint32_t lr)
 {
-	return (lr & 0xf000000f) == 0xf000000d;
+	return (lr & 0xf000000fU) == 0xf000000dU;
 }
 
 /* Returns true if the EXC_RETURN address indicates a FPU subframe was
