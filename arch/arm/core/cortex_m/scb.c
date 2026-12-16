@@ -56,27 +56,27 @@ void __weak sys_arch_reboot(int type)
  */
 void z_arm_clear_arm_mpu_config(void)
 {
-	int i;
+	uint32_t i;
 
-	int num_regions = ((MPU->TYPE & MPU_TYPE_DREGION_Msk) >> MPU_TYPE_DREGION_Pos);
+	uint32_t num_regions = ((MPU->TYPE & MPU_TYPE_DREGION_Msk) >> MPU_TYPE_DREGION_Pos);
 
 	ARM_MPU_Disable();
 
-	for (i = 0; i < num_regions; i++) {
+	for (i = 0U; i < num_regions; i++) {
 		ARM_MPU_ClrRegion(i);
 	}
 }
 #elif CONFIG_CPU_HAS_NXP_SYSMPU
 void z_arm_clear_arm_mpu_config(void)
 {
-	int i;
+	uint32_t i;
 
-	int num_regions = FSL_FEATURE_SYSMPU_DESCRIPTOR_COUNT;
+	uint32_t num_regions = FSL_FEATURE_SYSMPU_DESCRIPTOR_COUNT;
 
 	SYSMPU_Enable(SYSMPU, false);
 
 	/* NXP MPU region 0 is reserved for the debugger */
-	for (i = 1; i < num_regions; i++) {
+	for (i = 1U; i < num_regions; i++) {
 		SYSMPU_RegionEnable(SYSMPU, i, false);
 	}
 }

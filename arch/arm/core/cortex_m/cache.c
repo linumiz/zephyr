@@ -56,21 +56,21 @@ int arch_dcache_flush_and_invd_all(void)
 
 int arch_dcache_flush_range(void *start_addr, size_t size)
 {
-	SCB_CleanDCache_by_Addr(start_addr, size);
+	SCB_CleanDCache_by_Addr(start_addr, (int32_t)size);
 
 	return 0;
 }
 
 int arch_dcache_invd_range(void *start_addr, size_t size)
 {
-	SCB_InvalidateDCache_by_Addr(start_addr, size);
+	SCB_InvalidateDCache_by_Addr(start_addr, (int32_t)size);
 
 	return 0;
 }
 
 int arch_dcache_flush_and_invd_range(void *start_addr, size_t size)
 {
-	SCB_CleanInvalidateDCache_by_Addr(start_addr, size);
+	SCB_CleanInvalidateDCache_by_Addr(start_addr, (int32_t)size);
 
 	return 0;
 }
@@ -112,7 +112,7 @@ int arch_icache_flush_range(void *start_addr, size_t size)
 
 int arch_icache_invd_range(void *start_addr, size_t size)
 {
-	SCB_InvalidateICache_by_Addr(start_addr, size);
+	SCB_InvalidateICache_by_Addr(start_addr, (int32_t)size);
 
 	return 0;
 }

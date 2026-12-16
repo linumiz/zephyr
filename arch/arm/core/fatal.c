@@ -154,7 +154,7 @@ void z_do_kernel_oops(const struct arch_esf *esf, _callee_saved_t *callee_regs, 
 		if (!((esf->basic.r0 == K_ERR_KERNEL_OOPS) ||
 			(esf->basic.r0 == K_ERR_STACK_CHK_FAIL))) {
 
-			reason = K_ERR_KERNEL_OOPS;
+			reason = (uint32_t)K_ERR_KERNEL_OOPS;
 		}
 	}
 
@@ -186,7 +186,7 @@ FUNC_NORETURN void arch_syscall_oops(void *ssf_ptr)
 	/* TODO: Copy the rest of the register set out of ssf_ptr */
 	oops_esf.basic.pc = ssf_contents[3];
 
-	z_arm_fatal_error(K_ERR_KERNEL_OOPS, &oops_esf);
+	z_arm_fatal_error((uint32_t)K_ERR_KERNEL_OOPS, &oops_esf);
 	CODE_UNREACHABLE;
 }
 #endif

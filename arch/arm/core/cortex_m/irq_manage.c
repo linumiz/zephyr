@@ -65,7 +65,9 @@ void arm_irq_disable(unsigned int irq)
 
 int arm_irq_is_enabled(unsigned int irq)
 {
-	return NVIC->ISER[REG_FROM_IRQ(irq)] & BIT(BIT_FROM_IRQ(irq));
+	uint32_t enabled = NVIC->ISER[REG_FROM_IRQ(irq)] & BIT(BIT_FROM_IRQ(irq));
+
+	return (int)enabled;
 }
 
 #if defined(CONFIG_ARCH_HAS_IRQ_PENDING_OPS)
@@ -149,7 +151,7 @@ void z_irq_spurious(const void *unused)
 {
 	ARG_UNUSED(unused);
 
-	z_arm_fatal_error(K_ERR_SPURIOUS_IRQ, NULL);
+	z_arm_fatal_error((uint32_t)K_ERR_SPURIOUS_IRQ, NULL);
 }
 
 #ifdef CONFIG_PM
@@ -269,7 +271,7 @@ int arch_irq_connect_dynamic(unsigned int irq, unsigned int priority,
 {
 	z_isr_install(irq, routine, parameter);
 	z_arm_irq_priority_set(irq, priority, flags);
-	return irq;
+	return (int32_t)irq;
 }
 #endif /* CONFIG_GEN_ISR_TABLES */
 
