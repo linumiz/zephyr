@@ -94,7 +94,7 @@ static int region_allocate_and_init(const uint8_t index,
 	/* Program region */
 	region_init(index, region_conf);
 
-	return index;
+	return (int32_t)index;
 }
 
 #define _BUILD_REGION_CONF(reg, _ATTR)					\
@@ -358,7 +358,7 @@ static int mpu_configure_regions(const struct z_arm_mpu_partition
 	bool do_coherence_check)
 {
 	int i;
-	int reg_index = start_reg_index;
+	int reg_index = (int32_t)start_reg_index;
 
 	for (i = 0; i < regions_num; i++) {
 		if (regions[i].size == 0U) {
@@ -371,7 +371,7 @@ static int mpu_configure_regions(const struct z_arm_mpu_partition
 			return -EINVAL;
 		}
 
-		reg_index = mpu_configure_region(reg_index, &regions[i]);
+		reg_index = mpu_configure_region((uint8_t)reg_index, &regions[i]);
 
 		if (reg_index == -EINVAL) {
 			return reg_index;
@@ -634,7 +634,7 @@ int z_arm_mpu_init(void)
 	 * the MPU enabled.
 	 */
 	if ((__get_SCTLR() & SCTLR_M_Msk) != 0U) {
-		static_regions_num = mpu_config.num_regions;
+		static_regions_num = (uint8_t)mpu_config.num_regions;
 		return 0;
 	}
 #endif
@@ -683,7 +683,7 @@ int z_arm_mpu_init(void)
 	}
 
 	/* Update the number of programmed MPU regions. */
-	static_regions_num = mpu_config.num_regions + MPU_UNMAPPED_REGIONS_NUM;
+	static_regions_num = (uint8_t)(mpu_config.num_regions + MPU_UNMAPPED_REGIONS_NUM);
 #ifdef CONFIG_MEM_ATTR
 	/* DT-defined MPU regions. */
 	if (mpu_configure_regions_from_dt(&static_regions_num) == -EINVAL) {
@@ -692,7 +692,7 @@ int z_arm_mpu_init(void)
 	}
 #endif /* CONFIG_MEM_ATTR */
 	/* Clear all regions before enabling MPU */
-	for (int i = static_regions_num; i < get_num_regions(); i++) {
+	for (uint32_t i = static_regions_num; i < get_num_regions(); i++) {
 		mpu_clear_region(i);
 	}
 

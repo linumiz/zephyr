@@ -9,7 +9,7 @@
 
 long semihost_exec(enum semihost_instr instr, void *args)
 {
-	register unsigned int r0 __asm__("r0") = instr;
+	register unsigned int r0 __asm__("r0") = (unsigned int)instr;
 	register void *r1 __asm__("r1") = args;
 	register int ret __asm__("r0");
 

@@ -66,20 +66,20 @@ void _isr_wrapper(void)
 #endif /* CONFIG_PM */
 
 #if defined(CONFIG_ARM_CUSTOM_INTERRUPT_CONTROLLER)
-	int32_t irq_number = z_soc_irq_get_active();
+	uint32_t irq_number = z_soc_irq_get_active();
 #else
-	int32_t irq_number = __get_IPSR();
+	uint32_t irq_number = __get_IPSR();
 #endif
 	/* _sw_isr_table does not map the core system exceptions,
 	 * which take first 16 interrupt numbers, only the external
 	 * interrupts.
 	 */
-	irq_number -= 16;
+	irq_number -= 16U;
 
 #if defined(CONFIG_GEN_SW_ISR_TABLE)
 	struct _isr_table_entry entry;
 
-	z_sw_isr_table_lookup((unsigned int)irq_number, &entry);
+	z_sw_isr_table_lookup(irq_number, &entry);
 	(entry.isr)(entry.arg);
 #endif /* CONFIG_GEN_SW_ISR_TABLE */
 

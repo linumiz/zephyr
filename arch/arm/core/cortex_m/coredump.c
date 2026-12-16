@@ -51,7 +51,7 @@ void arch_coredump_info_dump(const struct arch_esf *esf)
 	struct coredump_arch_hdr_t hdr = {
 		.id = COREDUMP_ARCH_HDR_ID,
 		.hdr_version = ARCH_HDR_VER,
-		.num_bytes = sizeof(arch_blk),
+		.num_bytes = (uint16_t)sizeof(arch_blk),
 	};
 
 	/* Nothing to process */
@@ -103,7 +103,7 @@ void arch_coredump_info_dump(const struct arch_esf *esf)
 
 uint16_t arch_coredump_tgt_code_get(void)
 {
-	return COREDUMP_TGT_ARM_CORTEX_M;
+	return (uint16_t)COREDUMP_TGT_ARM_CORTEX_M;
 }
 
 uintptr_t arch_coredump_stack_ptr_get(const struct k_thread *thread)

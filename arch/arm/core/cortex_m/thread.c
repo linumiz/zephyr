@@ -66,8 +66,8 @@ static void setup_priv_stack(struct k_thread *thread)
 #if defined(CONFIG_FPU) && defined(CONFIG_FPU_SHARING)
 	thread->arch.priv_stack_start +=
 		((thread->arch.mode & Z_ARM_MODE_MPU_GUARD_FLOAT_Msk) != 0)
-			? MPU_GUARD_ALIGN_AND_SIZE_FLOAT
-			: MPU_GUARD_ALIGN_AND_SIZE;
+			? (uint32_t)MPU_GUARD_ALIGN_AND_SIZE_FLOAT
+			: (uint32_t)MPU_GUARD_ALIGN_AND_SIZE;
 #else
 	thread->arch.priv_stack_start += MPU_GUARD_ALIGN_AND_SIZE;
 #endif /* CONFIG_FPU && CONFIG_FPU_SHARING */
@@ -98,7 +98,7 @@ void arch_new_thread(struct k_thread *thread, k_thread_stack_t *stack, char *sta
 	 * All threads must thus be considered as using FP registers and
 	 * tagged with K_FP_REGS.
 	 */
-	thread->base.user_options |= K_FP_REGS;
+	thread->base.user_options |= (uint16_t)K_FP_REGS;
 #endif
 
 
@@ -255,7 +255,7 @@ uint32_t z_arm_mpu_stack_guard_and_fpu_adjust(struct k_thread *thread)
 		z_arm_thread_stack_info_adjust(thread, true);
 
 		/* Tag the thread with K_FP_REGS */
-		thread->base.user_options |= K_FP_REGS;
+		thread->base.user_options |= (uint16_t)K_FP_REGS;
 
 		return MPU_GUARD_ALIGN_AND_SIZE_FLOAT;
 	}
@@ -431,8 +431,8 @@ static uint32_t min_stack(const uint32_t fault_addr, const uint32_t psp)
 
 #if (defined(CONFIG_FPU) && defined(CONFIG_FPU_SHARING)) && defined(CONFIG_MPU_STACK_GUARD)
 	uint32_t guard_len = ((_current->arch.mode & Z_ARM_MODE_MPU_GUARD_FLOAT_Msk) != 0)
-				     ? MPU_GUARD_ALIGN_AND_SIZE_FLOAT
-				     : MPU_GUARD_ALIGN_AND_SIZE;
+				     ? (uint32_t)MPU_GUARD_ALIGN_AND_SIZE_FLOAT
+				     : (uint32_t)MPU_GUARD_ALIGN_AND_SIZE;
 #else
 	/* If MPU_STACK_GUARD is not enabled, the guard length is
 	 * effectively zero. Stack overflows may be detected only
@@ -515,9 +515,9 @@ int arch_float_disable(struct k_thread *thread)
 	 * fault to take an outdated thread user_options flag into
 	 * account.
 	 */
-	int key = arch_irq_lock();
+	unsigned int key = arch_irq_lock();
 
-	thread->base.user_options &= ~K_FP_REGS;
+	thread->base.user_options &= (uint16_t)~K_FP_REGS;
 
 	__set_CONTROL(__get_CONTROL() & (~CONTROL_FPCA_Msk));
 

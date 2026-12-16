@@ -71,14 +71,14 @@ static int mpu_partition_is_valid(const struct z_arm_mpu_partition *part)
 	 * MPU region size. Start address of the
 	 * partition must align with size.
 	 */
-	int partition_is_valid =
+	bool partition_is_valid =
 		((part->size & (part->size - 1U)) == 0U)
 		&&
 		(part->size >= CONFIG_ARM_MPU_REGION_MIN_ALIGN_AND_SIZE)
 		&&
 		((part->start & (part->size - 1U)) == 0U);
 
-	return partition_is_valid;
+	return partition_is_valid ? 1 : 0;
 }
 
 /**
@@ -143,7 +143,7 @@ static inline void get_region_attr_from_mpu_partition_info(
  */
 static inline int get_dyn_region_min_index(void)
 {
-	return static_regions_num;
+	return (int32_t)static_regions_num;
 }
 
 /* Only a single bit is set for all user accessible permissions.
@@ -163,10 +163,12 @@ static inline int is_user_accessible_region(uint32_t r_index, int write)
 
 
 	if (write != 0) {
-		return r_ap == P_RW_U_RW;
+		return (r_ap == P_RW_U_RW) ? 1 : 0;
 	}
 
-	return r_ap & MPU_USER_READ_ACCESSIBLE_Msk;
+	r_ap &= MPU_USER_READ_ACCESSIBLE_Msk;
+
+	return (int32_t)r_ap;
 }
 
 /**
@@ -178,12 +180,12 @@ static inline int mpu_buffer_validate(const void *addr, size_t size, int write)
 	int32_t r_index;
 	int rc = -EPERM;
 
-	int key = arch_irq_lock();
+	unsigned int key = arch_irq_lock();
 
 	/* Iterate all mpu regions in reversed order */
-	for (r_index = get_num_regions() - 1U; r_index >= 0;  r_index--) {
-		if ((is_enabled_region(r_index) == 0) ||
-		    (is_in_region(r_index, (uint32_t)addr, size) == 0)) {
+	for (r_index = (int32_t)get_num_regions() - 1; r_index >= 0; r_index--) {
+		if ((is_enabled_region((uint32_t)r_index) == 0) ||
+		    (is_in_region((uint32_t)r_index, (uint32_t)addr, size) == 0)) {
 			continue;
 		}
 
@@ -192,7 +194,7 @@ static inline int mpu_buffer_validate(const void *addr, size_t size, int write)
 		 * we can stop the iteration immediately once we find the
 		 * matched region that grants permission or denies access.
 		 */
-		if (is_user_accessible_region(r_index, write) != 0) {
+		if (is_user_accessible_region((uint32_t)r_index, write) != 0) {
 			rc = 0;
 		} else {
 			rc = -EPERM;
@@ -226,7 +228,7 @@ static int mpu_configure_static_mpu_regions(const struct z_arm_mpu_partition
 	const uint32_t background_area_base,
 	const uint32_t background_area_end)
 {
-	int mpu_reg_index = static_regions_num;
+	int mpu_reg_index;
 
 	/* In ARMv7-M architecture the static regions are
 	 * programmed on top of SRAM region configuration.
@@ -234,10 +236,10 @@ static int mpu_configure_static_mpu_regions(const struct z_arm_mpu_partition
 	ARG_UNUSED(background_area_base);
 	ARG_UNUSED(background_area_end);
 
-	mpu_reg_index = mpu_configure_regions(static_regions,
-		regions_num, mpu_reg_index, true);
+	mpu_reg_index =
+		mpu_configure_regions(static_regions, regions_num, static_regions_num, true);
 
-	static_regions_num = mpu_reg_index;
+	static_regions_num = (uint8_t)mpu_reg_index;
 
 	return mpu_reg_index;
 }
@@ -253,19 +255,19 @@ static int mpu_configure_static_mpu_regions(const struct z_arm_mpu_partition
 static int mpu_configure_dynamic_mpu_regions(const struct z_arm_mpu_partition
 	dynamic_regions[], uint8_t regions_num)
 {
-	int mpu_reg_index = static_regions_num;
+	int mpu_reg_index;
 
 	/* In ARMv7-M architecture the dynamic regions are
 	 * programmed on top of existing SRAM region configuration.
 	 */
 
-	mpu_reg_index = mpu_configure_regions(dynamic_regions,
-		regions_num, mpu_reg_index, false);
+	mpu_reg_index =
+		mpu_configure_regions(dynamic_regions, regions_num, static_regions_num, false);
 
 	if (mpu_reg_index != -EINVAL) {
 
 		/* Disable the non-programmed MPU regions. */
-		for (int i = mpu_reg_index; i < get_num_regions(); i++) {
+		for (uint32_t i = (uint32_t)mpu_reg_index; i < get_num_regions(); i++) {
 			ARM_MPU_ClrRegion(i);
 		}
 	}
