@@ -357,10 +357,10 @@ static int mpu_configure_regions(const struct z_arm_mpu_partition
 	regions[], uint8_t regions_num, uint8_t start_reg_index,
 	bool do_coherence_check)
 {
-	int i;
+	uint32_t i;
 	int reg_index = (int32_t)start_reg_index;
 
-	for (i = 0; i < regions_num; i++) {
+	for (i = 0U; i < regions_num; i++) {
 		if (regions[i].size == 0U) {
 			continue;
 		}

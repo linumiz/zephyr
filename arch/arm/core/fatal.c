@@ -39,22 +39,22 @@ static void esf_dump(const struct arch_esf *esf)
 	EXCEPTION_DUMP("No EXC_RETURN available; assuming extended FP stack frame");
 #endif
 	if (extended_frame) {
-		for (int i = 0; i < ARRAY_SIZE(esf->fpu.s); i += 4) {
-			EXCEPTION_DUMP("s[%2d]:  0x%08x  s[%2d]:  0x%08x"
-				       "  s[%2d]:  0x%08x  s[%2d]:  0x%08x",
+		for (uint32_t i = 0U; i < ARRAY_SIZE(esf->fpu.s); i += 4U) {
+			EXCEPTION_DUMP("s[%2u]:  0x%08x  s[%2u]:  0x%08x"
+				       "  s[%2u]:  0x%08x  s[%2u]:  0x%08x",
 				       i, (uint32_t)esf->fpu.s[i],
-				       i + 1, (uint32_t)esf->fpu.s[i + 1],
-				       i + 2, (uint32_t)esf->fpu.s[i + 2],
-				       i + 3, (uint32_t)esf->fpu.s[i + 3]);
+				       i + 1U, (uint32_t)esf->fpu.s[i + 1U],
+				       i + 2U, (uint32_t)esf->fpu.s[i + 2U],
+				       i + 3U, (uint32_t)esf->fpu.s[i + 3U]);
 		}
 #ifdef CONFIG_VFP_FEATURE_REGS_S64_D32
-		for (int i = 0; i < ARRAY_SIZE(esf->fpu.d); i += 4) {
-			EXCEPTION_DUMP("d[%2d]:  0x%16llx  d[%2d]:  0x%16llx"
-				       "  d[%2d]:  0x%16llx  d[%2d]:  0x%16llx",
+		for (uint32_t i = 0U; i < ARRAY_SIZE(esf->fpu.d); i += 4U) {
+			EXCEPTION_DUMP("d[%2u]:  0x%16llx  d[%2u]:  0x%16llx"
+				       "  d[%2u]:  0x%16llx  d[%2u]:  0x%16llx",
 				       i, (uint64_t)esf->fpu.d[i],
-				       i + 1, (uint64_t)esf->fpu.d[i + 1],
-				       i + 2, (uint64_t)esf->fpu.d[i + 2],
-				       i + 3, (uint64_t)esf->fpu.d[i + 3]);
+				       i + 1U, (uint64_t)esf->fpu.d[i + 1U],
+				       i + 2U, (uint64_t)esf->fpu.d[i + 2U],
+				       i + 3U, (uint64_t)esf->fpu.d[i + 3U]);
 		}
 #endif
 		EXCEPTION_DUMP("fpscr:  0x%08x", esf->fpu.fpscr);
@@ -102,7 +102,7 @@ void z_arm_fatal_error(unsigned int reason, const struct arch_esf *esf)
 
 	/* LOG the IRQn that was unhandled */
 #if defined(CONFIG_CPU_CORTEX_M)
-	if (reason == K_ERR_SPURIOUS_IRQ) {
+	if (reason == (uint32_t)K_ERR_SPURIOUS_IRQ) {
 		uint32_t irqn = __get_IPSR() - 16;
 
 		EXCEPTION_DUMP("Unhandled IRQn: %d", irqn);
@@ -151,8 +151,8 @@ void z_do_kernel_oops(const struct arch_esf *esf, _callee_saved_t *callee_regs, 
 		 * User mode is only allowed to induce oopses and stack check
 		 * failures via software-triggered system fatal exceptions.
 		 */
-		if (!((esf->basic.r0 == K_ERR_KERNEL_OOPS) ||
-			(esf->basic.r0 == K_ERR_STACK_CHK_FAIL))) {
+		if (!((esf->basic.r0 == (uint32_t)K_ERR_KERNEL_OOPS) ||
+			(esf->basic.r0 == (uint32_t)K_ERR_STACK_CHK_FAIL))) {
 
 			reason = (uint32_t)K_ERR_KERNEL_OOPS;
 		}

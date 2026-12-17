@@ -147,7 +147,7 @@ static const struct z_exc_handle exceptions[] = {Z_EXC_HANDLE(z_arm_user_string_
 static bool memory_fault_recoverable(struct arch_esf *esf, bool synchronous)
 {
 #ifdef CONFIG_USERSPACE
-	for (int i = 0; i < ARRAY_SIZE(exceptions); i++) {
+	for (uint32_t i = 0U; i < ARRAY_SIZE(exceptions); i++) {
 		/* Mask out instruction mode */
 		uint32_t start = (uint32_t)exceptions[i].start & ~0x1U;
 		uint32_t end = (uint32_t)exceptions[i].end & ~0x1U;
@@ -399,18 +399,18 @@ static uint32_t bus_fault(struct arch_esf *esf, int from_hard_fault, bool *recov
 #if defined(CONFIG_ARM_MPU) && defined(CONFIG_CPU_HAS_NXP_SYSMPU)
 	uint32_t sperr = SYSMPU->CESR & SYSMPU_CESR_SPERR_MASK;
 	uint32_t mask = BIT(31);
-	int i;
+	uint32_t i;
 	uint32_t ear = -EINVAL;
 
 	if (sperr != 0U) {
-		for (i = 0; i < SYSMPU_EAR_COUNT; i++, mask >>= 1) {
+		for (i = 0U; i < SYSMPU_EAR_COUNT; i++, mask >>= 1) {
 			if ((sperr & mask) == 0U) {
 				continue;
 			}
 			STORE_xFAR(edr, SYSMPU->SP[i].EDR);
 			ear = SYSMPU->SP[i].EAR;
 
-			PR_FAULT_INFO("  NXP MPU error, port %d", i);
+			PR_FAULT_INFO("  NXP MPU error, port %u", i);
 			PR_FAULT_INFO("    Mode: %s, %s Address: 0x%x",
 				      ((edr & BIT(2)) != 0U) ? "Supervisor" : "User",
 				      ((edr & BIT(1)) != 0U) ? "Data" : "Instruction", ear);
@@ -653,7 +653,7 @@ static inline bool z_arm_is_synchronous_svc(struct arch_esf *esf)
 	 * escalated to Hard Fault, the return address is the
 	 * next instruction, i.e. after the SVC.
 	 */
-#define _SVC_OPCODE 0xDF00
+#define _SVC_OPCODE 0xDF00U
 
 	/* We are about to de-reference the program counter at the
 	 * time of fault to determine if it was a SVC
@@ -1223,7 +1223,8 @@ void z_arm_fault(uint32_t msp, uint32_t psp, uint32_t exc_return, _callee_saved_
 		esf_copy.basic.xpsr &= ~(IPSR_ISR_Msk);
 	}
 
-	if (IS_ENABLED(CONFIG_SIMPLIFIED_EXCEPTION_CODES) && (reason >= K_ERR_ARCH_START)) {
+	if (IS_ENABLED(CONFIG_SIMPLIFIED_EXCEPTION_CODES) &&
+	    (reason >= (uint32_t)K_ERR_ARCH_START)) {
 		reason = (uint32_t)K_ERR_CPU_EXCEPTION;
 	}
 
