@@ -245,10 +245,10 @@ int irq_target_state_is_secure(unsigned int irq)
  */
 void irq_target_state_set_all_non_secure(void)
 {
-	int i;
+	uint32_t i;
 
 	/* Disable (Clear) all NVIC interrupt lines. */
-	for (i = 0; i < sizeof(NVIC->ICER) / sizeof(NVIC->ICER[0]); i++) {
+	for (i = 0U; i < sizeof(NVIC->ICER) / sizeof(NVIC->ICER[0]); i++) {
 		NVIC->ICER[i] = 0xFFFFFFFFU;
 	}
 
@@ -256,7 +256,7 @@ void irq_target_state_set_all_non_secure(void)
 	barrier_isync_fence_full();
 
 	/* Set all NVIC interrupt lines to target Non-Secure */
-	for (i = 0; i < sizeof(NVIC->ITNS) / sizeof(NVIC->ITNS[0]); i++) {
+	for (i = 0U; i < sizeof(NVIC->ITNS) / sizeof(NVIC->ITNS[0]); i++) {
 		NVIC->ITNS[i] = 0xFFFFFFFFU;
 	}
 }
